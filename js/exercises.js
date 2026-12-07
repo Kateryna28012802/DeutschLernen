@@ -65,7 +65,7 @@ function lesson(topic){if(db.settings.money&&(s.level==='B1'||s.level==='B2'))re
     const videoInput = String(item?.video_url || '').trim();
     const video = /^[\w-]{11}$/.test(videoInput) ? videoInput : safeResourceUrl(videoInput);
     let html = '';
-    if (image) html += '<div class="lesson-media"><p class="eyebrow">BILD</p><img src="' + esc(image) + '" alt="Illustration zur Aufgabe" loading="lazy"></div>';
+    if (image) html += '<div class="lesson-media"><p class="eyebrow">BILD</p><img src="' + esc(image) + '" alt="' + esc(item.image_alt || 'Illustration zur Aufgabe') + '" loading="lazy"></div>';
     if (audio) html += '<div class="lesson-media"><p class="eyebrow">AUDIO</p><audio controls preload="metadata" src="' + esc(audio) + '">Audio nicht verfügbar.</audio></div>';
     if (video) {
       const yt = video.match(/^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})(?:[?&#/].*)?$/i) || (/^[\w-]{11}$/.test(video) ? [video,video] : null);
@@ -202,7 +202,7 @@ function lesson(topic){if(db.settings.money&&(s.level==='B1'||s.level==='B2'))re
   window.evaluateWriting = function (button) {
     const task = button.closest('.writing-task'); const answer = task.querySelector('.writing-answer').value.trim(); const feedback = task.querySelector('.writing-feedback');
     if (answer.length < 20) { feedback.classList.remove('hidden'); feedback.innerHTML = '<p class="feedback-error">Bitte schreibe mindestens zwei vollständige Sätze.</p>'; return; }
-    const item = (db.content || []).find(entry => Number(entry.date) === Number(task.dataset.taskDate)); const data = item?.data || {};
+    const item = runtime.lessons.findTask(task.dataset.taskDate); const data = item?.data || {};
     const sentences = answer.split(/[.!?]+/).filter(Boolean).length; const words = answer.split(/\s+/).filter(Boolean).length;
     const issues = []; if (!/[.!?]$/.test(answer)) issues.push(['Rechtschreibung','Satzzeichen am Textende','Setze am Satzende einen Punkt, ein Frage- oder Ausrufezeichen.']); if (/\bich\s+[A-ZÄÖÜ]/.test(answer)) issues.push(['Rechtschreibung','Nomen und Satzanfänge prüfen','„ich“ wird nur am Satzanfang großgeschrieben.']); if (sentences < 2) issues.push(['Struktur','Nur ein Satz erkannt','Verbinde mindestens zwei vollständige Aussagen.']);
     const score = Math.min(100, Math.max(45, 55 + Math.min(25, words) + Math.min(20, sentences * 5) - issues.length * 8));

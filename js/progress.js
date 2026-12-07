@@ -29,7 +29,7 @@ function answer(e,ok,t){document.querySelectorAll('.option').forEach(x=>x.disabl
   runtime.progress.installFocusTraining=function(deps){
     const {db,esc,save,adminOK,nav,s,getUser,prof,shell,view,renderUnifiedModeControl}=deps;
     /* Premium: Fehlerprotokoll, Fokus-Training und Spaced Repetition. */
-    function activeTaskFor(element){const date=Number(element?.closest?.('[data-task-date]')?.dataset.taskDate);return Number.isFinite(date)?(db.content||[]).find(item=>Number(item.date)===date):null}
+    function activeTaskFor(element){const date=Number(element?.closest?.('[data-task-date]')?.dataset.taskDate);return Number.isFinite(date)?runtime.lessons.findTask(date):null}
     function errorCategory(item,text=''){const source=((item?.topic||'')+' '+(item?.type||'')+' '+text).toLowerCase();const rules=[['Akkusativ',/akkusativ|\bden\b|\beinen\b/],['Dativ',/dativ|\bdem\b|\beinem\b/],['sein / haben',/sein|haben|ist|sind|hat|haben/],['Artikel',/artikel|\bder\b|\bdie\b|\bdas\b/],['Verbformen',/verb|konjug|präteritum|perfekt/],['Wortstellung',/satzbau|wortstellung|position/]];return rules.find(([,pattern])=>pattern.test(source))?.[0]||item?.topic||item?.type||'Wortschatz'}
     window.recordLearningError=function(element,detail='',correctAnswer=''){
       const profile=window.prof?.();if(!profile||adminOK())return;const item=activeTaskFor(element),category=errorCategory(item,detail+' '+correctAnswer);profile.userErrors=profile.userErrors||{};
